@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeSync Dashboard Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background: #0b1220; }
+    .card { background: #121a2b; border: 1px solid #1f2a44; }
+    .muted { color: #94a3b8; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div>
+        <p class="text-sm muted tracking-wide uppercase">Monitoring Suhu Real-time</p>
+        <h1 class="text-3xl font-bold">HomeSync Dashboard Hub</h1>
+      </div>
+      <div class="flex items-center gap-3 card rounded-xl px-4 py-3">
+        <span id="statusDot" class="inline-block w-3 h-3 rounded-full bg-red-500"></span>
+        <span class="muted text-sm">Status API:</span>
+        <span id="statusText" class="font-semibold text-red-400">Offline</span>
+      </div>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div class="card rounded-2xl p-5">
+        <p class="muted text-sm mb-2">Suhu Terbaru</p>
+        <p id="latestTemp" class="text-4xl font-bold">-- °C</p>
+        <p id="latestTime" class="muted text-xs mt-3">-</p>
+      </div>
+      <div class="card rounded-2xl p-5">
+        <p class="muted text-sm mb-2">Status Kipas</p>
+        <p id="fanStatus" class="text-2xl font-bold text-slate-400">-</p>
+        <p id="fanHint" class="muted text-xs mt-3">Ambang: &gt; 28°C = NYALAKAN</p>
+      </div>
+      <div class="card rounded-2xl p-5">
+        <p class="muted text-sm mb-2">Nama Perangkat</p>
+        <p id="deviceName" class="text-2xl font-bold">-</p>
+        <p id="dataCount" class="muted text-xs mt-3">0 data</p>
+      </div>
+    </section>
+
+    <section class="card rounded-2xl p-5 mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">Riwayat Suhu</h2>
+        <span class="muted text-xs">Lama → Baru</span>
+      </div>
+      <div class="h-72">
+        <canvas id="tempChart"></canvas>
+      </div>
+    </section>
+
+    <section class="card rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">Tabel Riwayat</h2>
+        <span class="muted text-xs">10 data terbaru</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left muted border-b border-slate-700">
+              <th class="py-3 pr-4">Waktu</th>
+              <th class="py-3 pr-4">Perangkat</th>
+              <th class="py-3 pr-4">Suhu</th>
+              <th class="py-3">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td class="py-4 muted" colspan="4">Belum ada data.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = 'http://127.0.0.1:8000/telemetry';
+
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const latestTemp = document.getElementById('latestTemp');
+    const latestTime = document.getElementById('latestTime');
+    const fanStatus = document.getElementById('fanStatus');
+    const deviceName = document.getElementById('deviceName');
+    const dataCount = document.getElementById('dataCount');
+    const tableBody = document.getElementById('tableBody');
+
+    const ctx = document.getElementById('tempChart').getContext('2d');
+    const tempChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Suhu (°C)',
+          data: [],
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56, 189, 248, 0.15)',
+          tension: 0.35,
+          fill: true,
+          pointRadius: 3,
+          pointBackgroundColor: '#38bdf8'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#cbd5e1' } } },
+        scales: {
+          x: { ticks: { color: '#94a3b8' }, grid: { color: '#1f2a44' } },
+          y: { ticks: { color: '#94a3b8' }, grid: { color: '#1f2a44' } }
+        }
+      }
+    });
+
+    function setStatus(online) {
+      statusDot.className = 'inline-block w-3 h-3 rounded-full ' + (online ? 'bg-green-500' : 'bg-red-500');
+      statusText.textContent = online ? 'Online' : 'Offline';
+      statusText.className = 'font-semibold ' + (online ? 'text-green-400' : 'text-red-400');
+    }
+
+    function aksiDariSuhu(temp) {
+      return Number(temp) > 28 ? 'NYALAKAN_KIPAS' : 'MATIKAN_KIPAS';
+    }
+
+    function formatWaktu(item) {
+      const raw = item.created_at || item.waktu || item.timestamp || null;
+      if (!raw) return '-';
+      const d = new Date(raw);
+      if (isNaN(d.getTime())) return String(raw);
+      return d.toLocaleString('id-ID');
+    }
+
+    function labelWaktu(item) {
+      const raw = item.created_at || item.waktu || item.timestamp || null;
+      if (!raw) return '-';
+      const d = new Date(raw);
+      if (isNaN(d.getTime())) return String(raw).slice(11, 19) || String(raw);
+      return d.toLocaleTimeString('id-ID');
+    }
+
+    function render(data) {
+      const items = Array.isArray(data) ? data : [];
+      dataCount.textContent = items.length + ' data';
+
+      if (items.length === 0) {
+        latestTemp.textContent = '-- °C';
+        latestTime.textContent = '-';
+        fanStatus.textContent = '-';
+        fanStatus.className = 'text-2xl font-bold text-slate-400';
+        deviceName.textContent = '-';
+        tableBody.innerHTML = '<tr><td class="py-4 muted" colspan="4">Belum ada data.</td></tr>';
+        tempChart.data.labels = [];
+        tempChart.data.datasets[0].data = [];
+        tempChart.update();
+        return;
+      }
+
+      const latest = items[0];
+      const temp = Number(latest.temperature);
+      const aksi = aksiDariSuhu(temp);
+
+      latestTemp.textContent = (isNaN(temp) ? '-' : temp.toFixed(2)) + ' °C';
+      latestTime.textContent = 'Waktu: ' + formatWaktu(latest);
+      fanStatus.textContent = aksi;
+      fanStatus.className = 'text-2xl font-bold ' + (aksi === 'NYALAKAN_KIPAS' ? 'text-red-400' : 'text-green-400');
+      deviceName.textContent = latest.device_name || '-';
+
+      // Grafik: urutan lama -> baru
+      const chartItems = [...items].reverse();
+      tempChart.data.labels = chartItems.map(labelWaktu);
+      tempChart.data.datasets[0].data = chartItems.map(it => Number(it.temperature));
+      tempChart.update();
+
+      // Tabel: 10 terbaru
+      const rows = items.slice(0, 10).map(item => {
+        const t = Number(item.temperature);
+        const a = aksiDariSuhu(t);
+        const aksiClass = a === 'NYALAKAN_KIPAS' ? 'text-red-400' : 'text-green-400';
+        return `
+          <tr class="border-b border-slate-800">
+            <td class="py-3 pr-4 muted">${formatWaktu(item)}</td>
+            <td class="py-3 pr-4">${item.device_name ?? '-'}</td>
+            <td class="py-3 pr-4">${isNaN(t) ? '-' : t.toFixed(2)} °C</td>
+            <td class="py-3 font-medium ${aksiClass}">${a}</td>
+          </tr>`;
+      }).join('');
+      tableBody.innerHTML = rows;
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const payload = await res.json();
+        render(payload.data || []);
+        setStatus(true);
+      } catch (err) {
+        setStatus(false);
+        // jangan hapus data lama saat error sesaat
+        console.error('Gagal fetch telemetry:', err);
+      }
+    }
+
+    loadData();
+    setInterval(loadData, 3000);
+  </script>
+</body>
+</html>
