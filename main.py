@@ -40,3 +40,24 @@ def terima_data(data: SensorData):
         "suhu": data.temperature,
         "aksi": perintah
     }
+
+
+@app.get("/telemetry")
+def ambil_telemetry():
+    # ponytail: urut created_at desc; fallback id desc; fallback tanpa order. Upgrade bila skema pasti.
+    for col in ("created_at", "id"):
+        try:
+            res = (
+                supabase.table("telemetry_logs")
+                .select("*")
+                .order(col, desc=True)
+                .limit(20)
+                .execute()
+            )
+            data = res.data or []
+            return {"jumlah": len(data), "data": data}
+        except Exception:
+            continue
+    res = supabase.table("telemetry_logs").select("*").limit(20).execute()
+    data = res.data or []
+    return {"jumlah": len(data), "data": data}
