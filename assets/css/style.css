@@ -159,6 +159,29 @@
       background-color: rgba(255,255,255,0.03);
     }
 
+    /* Title reveal */
+    .title-reveal {
+      display: inline-block;
+      animation: titleSweepReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: clip-path, filter, opacity;
+    }
+
+    @keyframes titleSweepReveal {
+      0% {
+        clip-path: inset(0 100% 0 0);
+        filter: blur(8px);
+        opacity: 0;
+      }
+      30% {
+        opacity: 1;
+      }
+      100% {
+        clip-path: inset(0 0 0 0);
+        filter: blur(0);
+        opacity: 1;
+      }
+    }
+
     /* Wave sweep enter */
     @keyframes waveSweep {
       0% {
@@ -196,6 +219,12 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+      }
+      .title-reveal {
+        opacity: 1 !important;
+        filter: none !important;
+        clip-path: none !important;
+        animation: none !important;
       }
       main { transform: none !important; }
       main .grid:has(> .surface:hover) > .surface:not(:hover) { opacity: 1 !important; }

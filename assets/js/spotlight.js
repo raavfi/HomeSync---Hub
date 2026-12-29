@@ -2,6 +2,15 @@
   const canHover = window.matchMedia('(hover: hover)').matches;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function animateTitle() {
+    const h1 = document.querySelector('main h1');
+    if (!h1 || h1.dataset.titleAnimated) return;
+    h1.dataset.titleAnimated = '1';
+    h1.classList.add('title-reveal');
+  }
+
+  animateTitle();
+
   let active = null;
 
   function setVars(card, e) {
@@ -33,39 +42,49 @@
     wave.addEventListener('animationend', () => wave.remove(), { once: true });
   }
 
-  if (canHover && !reduceMotion) {
+  if (!reduceMotion) {
     const cards = document.querySelectorAll('.surface');
 
     cards.forEach((card) => {
-      card.addEventListener('mouseenter', (e) => {
-        if (active && active !== card) clearVars(active);
-        active = card;
+      card.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
         setVars(card, e);
         spawnWave(card, e);
       });
     });
 
-    document.addEventListener('pointermove', (e) => {
-      const card = e.target.closest('.surface');
-      if (active && active !== card) {
-        clearVars(active);
-        active = null;
-      }
-      if (!card) {
-        if (active) {
+    if (canHover) {
+      cards.forEach((card) => {
+        card.addEventListener('mouseenter', (e) => {
+          if (active && active !== card) clearVars(active);
+          active = card;
+          setVars(card, e);
+          spawnWave(card, e);
+        });
+      });
+
+      document.addEventListener('pointermove', (e) => {
+        const card = e.target.closest('.surface');
+        if (active && active !== card) {
           clearVars(active);
           active = null;
         }
-        return;
-      }
-      active = card;
-      setVars(card, e);
-    }, { passive: true });
+        if (!card) {
+          if (active) {
+            clearVars(active);
+            active = null;
+          }
+          return;
+        }
+        active = card;
+        setVars(card, e);
+      }, { passive: true });
 
-    document.addEventListener('pointerleave', () => {
-      if (!active) return;
-      clearVars(active);
-      active = null;
-    });
+      document.addEventListener('pointerleave', () => {
+        if (!active) return;
+        clearVars(active);
+        active = null;
+      });
+    }
   }
 })();
