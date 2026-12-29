@@ -1,7 +1,8 @@
-lucide.createIcons();
+﻿lucide.createIcons();
 
 const DEFAULTS = { endpoint: 'http://127.0.0.1:8000/telemetry', interval: '3' };
 let allItems = [];
+let activeThreshold = 28.0;
 let timer = null;
 
 const el = (id) => document.getElementById(id);
@@ -22,8 +23,18 @@ function getSettings() {
   return { ...DEFAULTS, ...saved };
 }
 
+function apiBase() {
+  return String(getSettings().endpoint || DEFAULTS.endpoint).replace(/\/telemetry\/?$/, '');
+}
+
 function aksiDariSuhu(temp) {
-  return Number(temp) > 28 ? 'NYALAKAN_KIPAS' : 'MATIKAN_KIPAS';
+  return Number(temp) > activeThreshold ? 'NYALAKAN_KIPAS' : 'MATIKAN_KIPAS';
+}
+
+function aksiItem(item) {
+  const a = item?.action ?? item?.aksi;
+  if (typeof a === 'string' && a.trim()) return a.trim();
+  return aksiDariSuhu(item?.temperature);
 }
 
 function formatWaktu(raw) {
@@ -34,11 +45,15 @@ function formatWaktu(raw) {
 }
 
 function badgeAksi(aksi) {
-  const on = aksi === 'NYALAKAN_KIPAS';
+  const a = String(aksi || '');
+  const on = a === 'NYALAKAN_KIPAS';
+  const off = a === 'MATIKAN_KIPAS';
   const cls = on
     ? 'text-rose-300 bg-rose-500/10 border-rose-500/20'
-    : 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20';
-  return `<span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium ${cls}">${aksi}</span>`;
+    : off
+      ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20'
+      : 'text-amber-300 bg-amber-500/10 border-amber-500/20';
+  return `<span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium ${cls}">${a || '-'}</span>`;
 }
 
 function getFilters() {
@@ -53,8 +68,7 @@ function filteredItems() {
   const { q, device, action } = getFilters();
   return allItems.filter((item) => {
     const name = item.device_name || '';
-    const temp = Number(item.temperature);
-    const aksi = aksiDariSuhu(temp);
+    const aksi = aksiItem(item);
     if (device !== 'all' && name !== device) return false;
     if (action !== 'all' && aksi !== action) return false;
     if (q && !name.toLowerCase().includes(q) && !String(item.id ?? '').includes(q)) return false;
@@ -71,7 +85,7 @@ function render() {
   }
   el('tableBody').innerHTML = rows.map((item) => {
     const temp = Number(item.temperature);
-    const aksi = aksiDariSuhu(temp);
+    const aksi = aksiItem(item);
     const waktu = item.created_at || item.waktu || item.timestamp || null;
     const id = item.id ?? '-';
     return `
@@ -95,6 +109,27 @@ function setStatus(online) {
   if (dotM) dotM.className = 'w-1.5 h-1.5 rounded-full ' + (online ? 'bg-emerald-400' : 'bg-rose-400');
 }
 
+async function loadThreshold() {
+  try {
+    const res = await fetch(apiBase() + '/settings', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const th = Number(data.threshold);
+    if (Number.isFinite(th)) {
+      activeThreshold = th;
+      try {
+        const saved = JSON.parse(localStorage.getItem('homesync_settings') || '{}');
+        saved.threshold = th;
+        localStorage.setItem('homesync_settings', JSON.stringify(saved));
+      } catch (_) {}
+    }
+  } catch (_) {
+    const s = getSettings();
+    const th = Number(s.threshold);
+    activeThreshold = Number.isFinite(th) ? th : 28.0;
+  }
+}
+
 async function loadData() {
   const s = getSettings();
   try {
@@ -116,7 +151,7 @@ function exportCSV() {
   const header = ['id', 'device_name', 'temperature', 'action', 'timestamp'];
   const lines = rows.map((item) => {
     const temp = Number(item.temperature);
-    const aksi = aksiDariSuhu(temp);
+    const aksi = aksiItem(item);
     const waktu = item.created_at || item.waktu || item.timestamp || '';
     return [item.id ?? '', item.device_name ?? '', isNaN(temp) ? '' : temp.toFixed(2), aksi, waktu]
       .map((v) => `"${String(v).replace(/"/g, '""')}"`)
@@ -149,6 +184,11 @@ el('searchInputMobile').addEventListener('input', (e) => syncSearch(e.target));
 
 updateClock();
 setInterval(updateClock, 1000);
-loadData();
-const s = getSettings();
-timer = setInterval(loadData, Math.max(3, Number(s.interval) || 3) * 1000);
+async function boot() {
+  await loadThreshold();
+  await loadData();
+  const s = getSettings();
+  timer = setInterval(loadData, Math.max(3, Number(s.interval) || 3) * 1000);
+  setInterval(loadThreshold, 15000);
+}
+boot();

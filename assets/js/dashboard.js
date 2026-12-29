@@ -5,6 +5,7 @@
       threshold: 28.0
     };
     let allItems = [];
+    let activeThreshold = DEFAULTS.threshold;
 
     function getSettings() {
       let saved = {};
@@ -16,6 +17,10 @@
         intervalMs: interval * 1000,
         threshold: Number.isFinite(threshold) ? threshold : DEFAULTS.threshold
       };
+    }
+
+    function apiBase() {
+      return getSettings().endpoint.replace(/\/telemetry\/?$/, '');
     }
 
     const el = (id) => document.getElementById(id);
@@ -32,8 +37,13 @@
     }
 
     function aksiDariSuhu(temp) {
-      const { threshold } = getSettings();
-      return Number(temp) > threshold ? 'NYALAKAN_KIPAS' : 'MATIKAN_KIPAS';
+      return Number(temp) > activeThreshold ? 'NYALAKAN_KIPAS' : 'MATIKAN_KIPAS';
+    }
+
+    function aksiItem(item) {
+      const a = item?.action ?? item?.aksi;
+      if (typeof a === 'string' && a.trim()) return a.trim();
+      return aksiDariSuhu(item?.temperature);
     }
 
     function formatWaktu(raw) {
@@ -51,11 +61,15 @@
     }
 
     function badgeAksi(aksi) {
-      const on = aksi === 'NYALAKAN_KIPAS';
+      const a = String(aksi || '');
+      const on = a === 'NYALAKAN_KIPAS';
+      const off = a === 'MATIKAN_KIPAS';
       const cls = on
         ? 'text-rose-300 bg-rose-500/10 border-rose-500/20'
-        : 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20';
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium ${cls}">${aksi}</span>`;
+        : off
+          ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20'
+          : 'text-amber-300 bg-amber-500/10 border-amber-500/20';
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium ${cls}">${a || '-'}</span>`;
     }
 
     function splitTemp(temp) {
@@ -163,7 +177,7 @@
       }
       const latest = items[0];
       const temp = Number(latest.temperature);
-      const aksi = aksiDariSuhu(temp);
+      const aksi = aksiItem(latest);
       const on = aksi === 'NYALAKAN_KIPAS';
       const t = splitTemp(temp);
 
@@ -196,7 +210,7 @@
       }
       el('tableBody').innerHTML = rows.map((item) => {
         const temp = Number(item.temperature);
-        const aksi = aksiDariSuhu(temp);
+        const aksi = aksiItem(item);
         const waktu = item.created_at || item.waktu || item.timestamp || null;
         const id = item.id ?? '-';
         return `
@@ -237,14 +251,32 @@
     }
 
     function renderThreshold() {
-      const { threshold } = getSettings();
       const t = el('tickerThreshold');
-      if (t) t.textContent = '> ' + Number(threshold).toFixed(1) + ' \u00B0C';
+      if (t) t.textContent = '> ' + Number(activeThreshold).toFixed(1) + ' \u00B0C';
+    }
+
+    async function loadThreshold() {
+      try {
+        const res = await fetch(apiBase() + '/settings', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const th = Number(data.threshold);
+        if (Number.isFinite(th)) {
+          activeThreshold = th;
+          try {
+            const saved = JSON.parse(localStorage.getItem('homesync_settings') || '{}');
+            saved.threshold = th;
+            localStorage.setItem('homesync_settings', JSON.stringify(saved));
+          } catch (_) {}
+        }
+      } catch (_) {
+        activeThreshold = getSettings().threshold;
+      }
+      renderThreshold();
     }
 
     async function loadData() {
       const { endpoint } = getSettings();
-      renderThreshold();
       try {
         const res = await fetch(endpoint, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -262,6 +294,10 @@
     if (el('searchInput')) el('searchInput').addEventListener('input', (e) => syncSearchInputs(e.target));
     if (el('searchInputMobile')) el('searchInputMobile').addEventListener('input', (e) => syncSearchInputs(e.target));
 
-    loadData();
-    setInterval(loadData, getSettings().intervalMs);
-
+    async function boot() {
+      await loadThreshold();
+      await loadData();
+      setInterval(loadData, getSettings().intervalMs);
+      setInterval(loadThreshold, 15000);
+    }
+    boot();
