@@ -1,212 +1,134 @@
-# HomeSync Dashboard Hub
+# HomeSync Hub
 
-Dashboard IoT smart-home untuk memantau suhu secara real-time, mengelola perangkat ESP32, menyimpan riwayat telemetry, dan menghasilkan aksi kendali kipas otomatis.
+Dashboard web untuk memantau suhu dari ESP32 dan mengelola keputusan kontrol kipas berdasarkan threshold. ESP32 mengirim telemetry ke API dan menerima keputusan kembali; aktivasi relay fisik perlu disesuaikan dengan hardware yang digunakan.
 
-**FastAPI** · **Supabase** · **ESP32** · **Tailwind CSS** · **Chart.js**
+[![ESP32](https://img.shields.io/badge/ESP32-IoT-E7352C?logo=espressif&logoColor=white)](https://www.espressif.com/en/products/socs/esp32)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-Database-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+[![HTML, CSS, JavaScript](https://img.shields.io/badge/Frontend-HTML%20%2F%20CSS%20%2F%20JS-E34F26?logo=html5&logoColor=white)](#tech-stack)
 
----
+![Pratinjau dashboard HomeSync Hub](docs/design/Dashboard.jpeg)
 
-## Gambaran Proyek
+## About the Project
 
-HomeSync Hub menghubungkan sensor suhu ESP32 atau simulator Python dengan backend FastAPI. Setiap pembacaan dikirim ke endpoint `/telemetry`, diproses berdasarkan status dan mode device serta ambang suhu aktif, lalu disimpan ke Supabase sebagai riwayat.
+HomeSync Hub adalah prototipe monitoring smart-home yang ringan: pembacaan suhu dikirim ke backend, disimpan sebagai telemetry, lalu ditampilkan di dashboard. Proyek ini menyediakan cara sederhana untuk memantau beberapa node, mengatur threshold, dan meninjau riwayat serta keputusan kontrol tanpa harus membaca data sensor secara manual.
 
-| Tampilan | Fungsi |
+Dashboard mengelompokkan data untuk dua nama node yang saat ini ditetapkan di frontend: `esp32_kamar` dan `esp32_ruang_tamu`. Halaman Devices dapat mengelola daftar device, tetapi kartu dashboard belum dibuat dinamis.
+
+## Key Features
+
+- **Live temperature monitoring** — Dashboard memuat status API, suhu terbaru, grafik, dan log; interval refresh dapat diatur.
+- **Threshold dan mode kontrol** — Backend menentukan aksi berdasarkan threshold global, mode device, dan status device. Mode `Manual` mengembalikan keterangan bahwa threshold diabaikan; ini bukan implementasi pengendalian relay manual.
+- **Device management** — Tambah, ubah, hapus device, serta kelola lokasi, mode, dan status.
+- **Telemetry logs** — Lihat, cari, dan filter log berdasarkan device/aksi, lalu ekspor ke CSV.
+- **Integrasi API dua arah** — Contoh ESP32 mengirim suhu melalui `POST /telemetry` dan membaca keputusan dari respons API.
+- **Simulator** — `simulator.py` mengirim suhu dummy 25–33 °C setiap 3 detik untuk pengujian tanpa perangkat fisik.
+
+> **Catatan hardware:** `esp32_dummy_sender.ino` masih menghasilkan suhu acak. Sketch mencetak keputusan API ke Serial Monitor; contoh pemanggilan relay masih berupa komentar dan harus diimplementasikan sesuai rangkaian. Belum ada driver sensor atau relay fisik yang dikonfigurasi.
+
+## Tech Stack
+
+| Bagian | Teknologi |
 |---|---|
-| [Landing](landing.html) | Pengenalan fitur dan pintu masuk dashboard |
-| [Dashboard](index.html) | Pembacaan suhu live, grafik, status API, dan log terbaru |
-| [Perangkat](devices.html) | Tambah, ubah, hapus, mode, lokasi, dan status device |
-| [Log](logs.html) | Filter telemetry berdasarkan device atau aksi, serta ekspor CSV |
-| [Pengaturan](settings.html) | Ambang suhu, endpoint API, interval refresh, dan preferensi lokal |
+| Hardware / pengujian IoT | ESP32 Dev Module, Arduino IDE atau PlatformIO; simulator Python |
+| Backend | Python, FastAPI, Pydantic, Uvicorn, `python-dotenv`, `supabase-py` |
+| Database | Supabase (PostgreSQL) |
+| Frontend | HTML, CSS, JavaScript; Tailwind CSS, Chart.js, Lucide, dan Plus Jakarta Sans melalui CDN |
 
-## Pratinjau
-
-Desain dashboard tersedia di folder [`docs/design`](docs/design):
-
-- [Dashboard](docs/design/Dashboard.jpeg)
-- [Landing Page](docs/design/Landing%20Page.jpeg)
-- [Showcase Design](docs/design/Showcase%20Design.jpeg)
-
-## Fitur Utama
-
-- Monitoring suhu live dengan refresh otomatis.
-- Grafik riwayat telemetry menggunakan Chart.js.
-- Log perangkat dengan pencarian, filter aksi, dan ekspor CSV.
-- CRUD device beserta lokasi, mode, dan status.
-- Kendali kipas berbasis ambang suhu global.
-- Dukungan untuk ESP32 fisik maupun simulator Python.
-- Tampilan responsif dengan gaya dark mode minimalis.
-
-## Cara Kerja
+## Project Structure
 
 ```text
-ESP32 atau Simulator
-        |
-        | POST /telemetry
-        v
-+-------------------+
-| FastAPI Backend   |
-| main.py           |
-+-------------------+
-        |
-        +--> Ambil ambang suhu dari app_settings
-        +--> Cek mode dan status device
-        +--> Tentukan aksi kipas
-        |
-        v
-+-------------------+
-| Supabase          |
-| devices           |
-| app_settings      |
-| telemetry_logs    |
-+-------------------+
-        |
-        v
-Dashboard HTML + JavaScript
+.
+├── main.py                    # Backend FastAPI
+├── simulator.py               # Pengirim telemetry dummy via Python
+├── esp32_dummy_sender.ino     # Contoh pengirim telemetry ESP32
+├── supabase_schema.sql        # Tabel, index, grant, dan policy Supabase
+├── .env.example               # Template konfigurasi backend
+├── landing.html               # Halaman pengenalan
+├── index.html                 # Dashboard suhu
+├── devices.html               # Manajemen perangkat
+├── logs.html                  # Riwayat dan ekspor telemetry
+├── settings.html              # Pengaturan threshold dan polling
+├── assets/
+│   ├── css/style.css
+│   └── js/                    # Script dashboard, devices, logs, settings
+├── docs/design/               # Referensi desain
+├── design.md                  # Arah visual dan aturan desain
+└── homesync-hub-brainstorm.md  # Catatan brainstorming proyek
 ```
 
-### Logika Kendali
+## Getting Started
 
-| Kondisi | Aksi |
-|---|---|
-| Suhu lebih tinggi dari threshold dan mode bukan Manual | `NYALAKAN_KIPAS` |
-| Suhu sama atau lebih rendah dari threshold dan mode bukan Manual | `MATIKAN_KIPAS` |
-| Mode device `Manual` | `Mode Manual (Abaikan Threshold)` |
-| Status device bukan active/online/aktif | `Kipas MATI (Inactive)` |
+### 1. Siapkan Supabase dan environment
 
-Jika device belum terdaftar, backend menggunakan status `active` dan mode `Standby`.
-
----
-
-## Persyaratan
-
-- Python 3.10 atau lebih baru
-- Akun dan proyek Supabase
-- Browser modern
-- ESP32 Dev Module (opsional)
-- Arduino IDE atau PlatformIO (opsional, untuk perangkat fisik)
-
-## Instalasi dan Menjalankan
-
-### 1. Buat konfigurasi lingkungan
-
-```bash
-cp .env.example .env
-```
-
-Isi `.env`:
+Buat proyek Supabase, salin `.env.example` menjadi `.env`, lalu isi kredensial proyek:
 
 ```env
-SUPABASE_URL=https://PROJECT-ID.supabase.co
-SUPABASE_KEY=your-supabase-key
+SUPABASE_URL=https://<PROJECT_ID>.supabase.co
+SUPABASE_KEY=<SUPABASE_KEY>
 ```
 
-Gunakan kunci dengan hak akses yang sesuai. Untuk backend lokal/prototipe, pilih key berdasarkan pengaturan RLS dan keamanan proyek Supabase.
+Jangan masukkan key ke frontend atau commit file `.env`.
 
-### 2. Buat tabel Supabase
+Di Supabase SQL Editor, jalankan `supabase_schema.sql`. **Jika tabel `telemetry_logs` belum ada**, buat tabel tersebut terlebih dahulu menggunakan blok `CREATE TABLE` yang tersedia sebagai komentar di bagian atas file SQL; skrip selanjutnya menambahkan kolom/index dan policy pada tabel itu. Skrip juga mengatur policy akses luas untuk `anon`, `authenticated`, dan `service_role`; tinjau dan batasi policy sebelum deployment publik.
 
-Buka **Supabase SQL Editor**, lalu jalankan seluruh isi [`supabase_schema.sql`](supabase_schema.sql). Skema membuat atau melengkapi:
+### 2. Pasang dependensi dan jalankan backend
 
-- `devices`
-- `app_settings`
-- `telemetry_logs`
-- Index dan Row Level Security policy
-
-### 3. Pasang dependensi backend
+Dari direktori repository:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install fastapi "uvicorn[standard]" supabase python-dotenv httpx
-```
-
-Di Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install fastapi "uvicorn[standard]" supabase python-dotenv httpx
-```
-
-### 4. Jalankan backend
-
-Untuk penggunaan lokal:
-
-```bash
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Untuk mengakses dari ESP32 pada jaringan Wi-Fi yang sama:
-
-```bash
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Catatan: gunakan alamat IP lokal laptop, bukan `127.0.0.1`, pada ESP32.
+Di Windows PowerShell, aktifkan virtual environment dengan:
 
-### 5. Buka dashboard
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
-Paling mudah menggunakan Live Server atau server statis:
+`0.0.0.0` memungkinkan ESP32 di jaringan lokal mengakses backend. Dokumentasi API tersedia di `http://127.0.0.1:8000/docs`.
+
+### 3. Jalankan dashboard
+
+Di terminal lain, dari direktori repository:
 
 ```bash
 python -m http.server 5500
 ```
 
-Kemudian buka:
+Buka `http://127.0.0.1:5500/landing.html` atau `http://127.0.0.1:5500/index.html`. Frontend memuat beberapa library dari CDN, sehingga browser perlu akses internet untuk memuat library tersebut.
 
-- `http://127.0.0.1:5500/landing.html`
-- `http://127.0.0.1:5500/index.html`
+### 4. Hubungkan ESP32 (opsional)
 
-Dokumentasi API FastAPI dapat dibuka di `http://127.0.0.1:8000/docs`.
+ESP32 menggunakan Wi-Fi **2.4 GHz**. Hubungkan ESP32 dan komputer yang menjalankan backend ke jaringan lokal yang sama, lalu pada `esp32_dummy_sender.ino` isi `WIFI_SSID`, `WIFI_PASS`, serta:
 
-## Menguji dengan Simulator
+```cpp
+const char* SERVER_URL = "http://<IP_LAPTOP>:8000/telemetry";
+```
 
-Pastikan backend sudah aktif, lalu jalankan:
+Ganti `<IP_LAPTOP>` dengan alamat lokal komputer; jangan gunakan `127.0.0.1` dari ESP32. Sesuaikan `DEVICE_NAME`, upload sketch, dan buka Serial Monitor pada `115200 baud`.
+
+Untuk mencoba tanpa ESP32, biarkan backend berjalan lalu jalankan:
 
 ```bash
 python simulator.py
 ```
 
-Simulator mengirim suhu acak `25.0–33.0 °C` setiap 3 detik ke:
+## API Overview
 
-```text
-http://127.0.0.1:8000/telemetry
-```
-
-Atur `DEVICE_NAME` di [`simulator.py`](simulator.py) bila ingin menggunakan nama device lain.
-
-## Menggunakan ESP32
-
-1. Buka [`esp32_dummy_sender.ino`](esp32_dummy_sender.ino).
-2. Isi `WIFI_SSID`, `WIFI_PASS`, dan `SERVER_URL`.
-3. Pastikan `SERVER_URL` memakai IP laptop dan port `8000`.
-4. Sesuaikan `DEVICE_NAME` agar cocok dengan data di tabel `devices`.
-5. Upload ke ESP32 dan pantau respons pada Serial Monitor (`115200 baud`).
-
-Contoh endpoint:
-
-```text
-http://192.168.1.10:8000/telemetry
-```
-
-Sketch membaca aksi `aksi`, `threshold`, `mode`, dan `status` dari respons JSON. Contoh relay dapat diimplementasikan pada bagian komentar kode.
-
----
-
-## API
-
-| Method | Endpoint | Deskripsi |
+| Method | Endpoint | Kegunaan |
 |---|---|---|
-| `GET` | `/` | Status backend dan koneksi Supabase |
-| `POST` | `/telemetry` | Terima pembacaan, proses aksi, simpan log |
-| `GET` | `/telemetry` | Ambil maksimum 20 log terbaru |
-| `GET` | `/devices` | Daftar seluruh device |
-| `POST` | `/devices` | Tambah device |
-| `PATCH` | `/devices/{device_id}` | Perbarui data device |
-| `DELETE` | `/devices/{device_id}` | Hapus device |
-| `GET` | `/settings` | Ambil threshold aktif |
-| `PUT` | `/settings` | Simpan threshold aktif |
+| `GET` | `/` | Status backend dan koneksi database |
+| `POST` | `/telemetry` | Terima suhu, hitung aksi, dan simpan log |
+| `GET` | `/telemetry` | Ambil hingga 20 log terbaru |
+| `GET` / `POST` | `/devices` | Daftar atau tambah device |
+| `PATCH` / `DELETE` | `/devices/{device_id}` | Ubah atau hapus device |
+| `GET` / `PUT` | `/settings` | Baca atau simpan threshold global |
 
-### Contoh Payload Telemetry
+Contoh request telemetry:
 
 ```json
 {
@@ -215,79 +137,11 @@ Sketch membaca aksi `aksi`, `threshold`, `mode`, dan `status` dari respons JSON.
 }
 ```
 
-### Contoh Respons Telemetry
+Respons mencakup threshold, mode, status, dan `aksi` seperti `NYALAKAN_KIPAS` atau `MATIKAN_KIPAS`. Suhu valid berada pada rentang `-40` sampai `100` °C; nilai default threshold backend adalah `28.0` °C.
 
-```json
-{
-  "pesan": "Data diterima & disimpan ke Supabase",
-  "device_name": "esp32_kamar",
-  "temperature": 29.4,
-  "threshold": 28.0,
-  "mode": "Standby",
-  "status": "active",
-  "aksi": "NYALAKAN_KIPAS",
-  "device_registered": true
-}
-```
+## Notes
 
-## Struktur Direktori
-
-```text
-.
-├── main.py                    # Backend FastAPI
-├── simulator.py               # Pengirim telemetry dummy
-├── esp32_dummy_sender.ino     # Contoh integrasi ESP32
-├── supabase_schema.sql        # Skema dan policy Supabase
-├── .env.example               # Template konfigurasi
-├── landing.html               # Halaman landing
-├── index.html                 # Dashboard utama
-├── devices.html               # Manajemen device
-├── logs.html                  # Riwayat telemetry
-├── settings.html              # Pengaturan
-├── assets/
-│   ├── css/style.css
-│   └── js/
-│       ├── dashboard.js
-│       ├── devices.js
-│       ├── logs.js
-│       ├── settings.js
-│       └── spotlight.js
-└── docs/design/               # Referensi desain
-```
-
-## Troubleshooting
-
-**Backend gagal menyala: `SUPABASE_URL/SUPABASE_KEY kosong`**
-
-Pastikan file `.env` sudah dibuat dari `.env.example` dan variabel telah diisi.
-
-**Backend menyatakan tabel belum ada**
-
-Jalankan [`supabase_schema.sql`](supabase_schema.sql) pada SQL Editor Supabase.
-
-**Dashboard menampilkan Offline**
-
-- Pastikan backend Uvicorn aktif.
-- Pastikan endpoint pada halaman Pengaturan sesuai dengan alamat backend.
-- Gunakan `http://127.0.0.1:8000/telemetry` untuk browser pada komputer yang sama.
-- Periksa CORS atau firewall bila dashboard dan backend dijalankan pada alamat berbeda.
-
-**ESP32 tidak dapat terhubung**
-
-- ESP32 dan laptop harus berada pada Wi-Fi yang sama.
-- Gunakan IP laptop dari jaringan LAN, bukan `127.0.0.1`.
-- Pastikan firewall mengizinkan koneksi port `8000`.
-
-## Catatan Keamanan
-
-Proyek ini dapat digunakan sebagai prototipe atau demo lokal. Untuk deployment publik:
-
-- Jangan membagikan service-role key atau menempatkannya di frontend.
-- Gunakan key yang paling terbatas sesuai kebutuhan backend.
-- Tinjau dan sesuaikan policy RLS pada `supabase_schema.sql`.
-- Tambahkan autentikasi, validasi data, dan pembatasan akses API.
-- Gunakan HTTPS untuk jaringan atau deployment produksi.
-
----
-
-HomeSync Dashboard Hub dibuat sebagai dasar implementasi monitoring dan otomasi smart-home berbasis ESP32 yang rapi, ringan, dan mudah dikembangkan.
+- Threshold disimpan di Supabase (`app_settings`). Preferensi lain seperti endpoint dan interval polling disimpan di `localStorage` browser.
+- Dashboard saat ini menampilkan dua kartu node dengan nama tetap: `esp32_kamar` dan `esp32_ruang_tamu`. Kartu dinamis untuk daftar device merupakan pengembangan lanjutan.
+- Backend mengaktifkan CORS untuk semua origin. Sebelum deployment, batasi origin, tinjau policy RLS, dan jangan gunakan kredensial berhak tinggi yang terekspos.
+- Halaman proyek: [Landing](landing.html) · [Dashboard](index.html) · [Devices](devices.html) · [Logs](logs.html) · [Settings](settings.html).
