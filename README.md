@@ -7,7 +7,7 @@ Dashboard web untuk memantau suhu dari ESP32 dan mengelola keputusan kontrol kip
 [![Supabase](https://img.shields.io/badge/Supabase-Database-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![HTML, CSS, JavaScript](https://img.shields.io/badge/Frontend-HTML%20%2F%20CSS%20%2F%20JS-E34F26?logo=html5&logoColor=white)](#tech-stack)
 
-![Pratinjau dashboard HomeSync Hub](docs/design/Dashboard.jpeg)
+![Pratinjau dashboard HomeSync Hub](docs/design/dashboard-preview.png)
 
 ## About the Project
 
