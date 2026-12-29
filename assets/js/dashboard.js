@@ -1,6 +1,22 @@
 ﻿    lucide.createIcons();
-    const API_URL = 'http://127.0.0.1:8000/telemetry';
+    const DEFAULTS = {
+      endpoint: 'http://127.0.0.1:8000/telemetry',
+      interval: 3,
+      threshold: 28.0
+    };
     let allItems = [];
+
+    function getSettings() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('homesync_settings') || '{}'); } catch (_) {}
+      const interval = Math.max(1, Number(saved.interval) || DEFAULTS.interval);
+      const threshold = Number(saved.threshold);
+      return {
+        endpoint: (saved.endpoint || DEFAULTS.endpoint).trim() || DEFAULTS.endpoint,
+        intervalMs: interval * 1000,
+        threshold: Number.isFinite(threshold) ? threshold : DEFAULTS.threshold
+      };
+    }
 
     const el = (id) => document.getElementById(id);
 
@@ -16,7 +32,8 @@
     }
 
     function aksiDariSuhu(temp) {
-      return Number(temp) > 28 ? 'NYALAKAN_KIPAS' : 'MATIKAN_KIPAS';
+      const { threshold } = getSettings();
+      return Number(temp) > threshold ? 'NYALAKAN_KIPAS' : 'MATIKAN_KIPAS';
     }
 
     function formatWaktu(raw) {
@@ -219,9 +236,17 @@
       renderTable(items);
     }
 
+    function renderThreshold() {
+      const { threshold } = getSettings();
+      const t = el('tickerThreshold');
+      if (t) t.textContent = '> ' + Number(threshold).toFixed(1) + ' \u00B0C';
+    }
+
     async function loadData() {
+      const { endpoint } = getSettings();
+      renderThreshold();
       try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
+        const res = await fetch(endpoint, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const payload = await res.json();
         allItems = Array.isArray(payload.data) ? payload.data : [];
@@ -238,5 +263,5 @@
     if (el('searchInputMobile')) el('searchInputMobile').addEventListener('input', (e) => syncSearchInputs(e.target));
 
     loadData();
-    setInterval(loadData, 3000);
+    setInterval(loadData, getSettings().intervalMs);
 

@@ -42,28 +42,28 @@
 
       <nav class="flex-1">
         <p class="nav-label">Overview</p>
-        <a href="#" class="nav-item active">
+        <a href="index.html" class="nav-item active">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           <span>Dashboard</span>
           <span class="nav-indicator"></span>
         </a>
 
         <p class="nav-label">Devices</p>
-        <a href="#" class="nav-item">
+        <a href="devices.html" class="nav-item">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>
           <span>Device Management</span>
           <span class="nav-indicator"></span>
         </a>
 
         <p class="nav-label">Activity</p>
-        <a href="#" class="nav-item">
+        <a href="logs.html" class="nav-item">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
           <span>Telemetry Logs</span>
           <span class="nav-indicator"></span>
         </a>
 
         <p class="nav-label">Others</p>
-        <a href="#" class="nav-item">
+        <a href="settings.html" class="nav-item">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.1-.23l-.13-.13a2 2 0 0 0-2.83 0l-.31.31a2 2 0 0 0 0 2.83l.13.13a2 2 0 0 1 .23 2.1l-.09.15a2 2 0 0 1-1.74 1H2a2 2 0 0 0-2 2v.44a2 2 0 0 0 2 2h.18a2 2 0 0 1 1.74 1l.09.15a2 2 0 0 1-.23 2.1l-.13.13a2 2 0 0 0 0 2.83l.31.31a2 2 0 0 0 2.83 0l.13-.13a2 2 0 0 1 2.1-.23l.15.09a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.1.23l.13.13a2 2 0 0 0 2.83 0l.31-.31a2 2 0 0 0 0-2.83l-.13-.13a2 2 0 0 1-.23-2.1l.09-.15a2 2 0 0 1 1.74-1H22a2 2 0 0 0 2-2v-.44a2 2 0 0 0-2-2h-.18a2 2 0 0 1-1.74-1l-.09-.15a2 2 0 0 1 .23-2.1l.13-.13a2 2 0 0 0 0-2.83l-.31-.31a2 2 0 0 0-2.83 0l-.13.13a2 2 0 0 1-2.1.23l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
           <span>Settings</span>
           <span class="nav-indicator"></span>
@@ -138,7 +138,7 @@
           <span class="hidden sm:block w-px h-3 bg-white/10"></span>
           <div class="flex items-center gap-2">
             <span class="text-zinc-500">Fan threshold</span>
-            <span class="text-zinc-200 num">&gt; 28.0&deg;C</span>
+            <span id="tickerThreshold" class="text-zinc-200 num">&gt; 28.0&deg;C</span>
           </div>
           <span class="hidden sm:block w-px h-3 bg-white/10"></span>
           <div class="flex items-center gap-2">
