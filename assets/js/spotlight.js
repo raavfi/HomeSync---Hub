@@ -16,7 +16,8 @@
   }
 
   function spawnWave(card, e) {
-    if (card.querySelector('.wave-sweep')) return;
+    const waves = card.querySelectorAll('.wave-sweep');
+    if (waves.length >= 4) waves[0].remove();
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
