@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeSync Dashboard Hub - Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="overflow-x-hidden">
+  <div class="ambient-a"></div>
+  <div class="ambient-b"></div>
+  <div id="overlay" class="fixed inset-0 bg-black/45 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="relative z-10 min-h-screen lg:flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar-wrap fixed lg:static inset-y-0 left-0 z-40 w-[280px] bg-[#0c0c0f]/85 backdrop-blur-xl border-r border-white/[0.06] px-5 py-6 flex flex-col">
+      <div class="flex items-start justify-between gap-3 mb-8">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-200">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          </div>
+          <div>
+            <p class="text-[15px] font-semibold tracking-tight">HomeSync</p>
+            <p class="text-xs text-zinc-500 mt-0.5">Dashboard Hub</p>
+          </div>
+        </div>
+        <button class="lg:hidden p-2 text-zinc-500 hover:text-white" onclick="toggleSidebar(false)" aria-label="Tutup menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="px-3 pb-5 mb-2 border-b border-white/[0.06]">
+        <p class="text-sm text-zinc-200">Welcome Back</p>
+        <p class="text-xs text-zinc-500 mt-1">Last sync: <span id="lastSync" class="num text-zinc-400">--:--:--</span></p>
+      </div>
+
+      <nav class="flex-1">
+        <p class="nav-label">Overview</p>
+        <a href="index.html" class="nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dashboard</span>
+          <span class="nav-indicator"></span>
+        </a>
+
+        <p class="nav-label">Devices</p>
+        <a href="devices.html" class="nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>
+          <span>Device Management</span>
+          <span class="nav-indicator"></span>
+        </a>
+
+        <p class="nav-label">Activity</p>
+        <a href="logs.html" class="nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+          <span>Telemetry Logs</span>
+          <span class="nav-indicator"></span>
+        </a>
+
+        <p class="nav-label">Others</p>
+        <a href="settings.html" class="nav-item active">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.1-.23l-.13-.13a2 2 0 0 0-2.83 0l-.31.31a2 2 0 0 0 0 2.83l.13.13a2 2 0 0 1 .23 2.1l-.09.15a2 2 0 0 1-1.74 1H2a2 2 0 0 0-2 2v.44a2 2 0 0 0 2 2h.18a2 2 0 0 1 1.74 1l.09.15a2 2 0 0 1-.23 2.1l-.13.13a2 2 0 0 0 0 2.83l.31.31a2 2 0 0 0 2.83 0l.13-.13a2 2 0 0 1 2.1-.23l.15.09a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.1.23l.13.13a2 2 0 0 0 2.83 0l.31-.31a2 2 0 0 0 0-2.83l-.13-.13a2 2 0 0 1-.23-2.1l.09-.15a2 2 0 0 1 1.74-1H22a2 2 0 0 0 2-2v-.44a2 2 0 0 0-2-2h-.18a2 2 0 0 1-1.74-1l-.09-.15a2 2 0 0 1 .23-2.1l.13-.13a2 2 0 0 0 0-2.83l-.31-.31a2 2 0 0 0-2.83 0l-.13.13a2 2 0 0 1-2.1.23l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Settings</span>
+          <span class="nav-indicator"></span>
+        </a>
+      </nav>
+
+      <div class="mt-6 pt-5 border-t border-white/[0.06]">
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-xs text-zinc-300">HS</div>
+          <div class="min-w-0">
+            <p class="text-sm text-zinc-200 truncate">Local Workspace</p>
+            <p class="text-xs text-zinc-500 truncate">homesync-hub</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 min-w-0">
+      <div class="px-4 sm:px-6 lg:px-8 py-5 lg:py-6 max-w-[1200px] mx-auto">
+        <!-- Top bar -->
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3 min-w-0">
+            <button class="lg:hidden p-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-zinc-300" onclick="toggleSidebar(true)" aria-label="Buka menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-sm text-zinc-500">
+                <span>Others</span>
+                <span class="text-zinc-600">/</span>
+                <span class="text-zinc-300">Settings</span>
+              </div>
+              <h1 class="mt-2 text-[28px] sm:text-[34px] font-semibold tracking-tight leading-tight">
+                <span class="text-white">System</span>
+                <span class="text-zinc-400"> Settings</span>
+              </h1>
+            </div>
+          </div>
+          <div class="hidden md:flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-[#111114]/80 border border-white/[0.08] rounded-xl px-3 py-2.5 min-w-[280px]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-500"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="searchInput" type="text" placeholder="Search setting..." class="search-input bg-transparent outline-none w-full text-sm text-zinc-200" />
+            </div>
+          </div>
+        </div>
+
+        <div class="md:hidden mb-5">
+          <div class="flex items-center gap-2 bg-[#111114]/80 border border-white/[0.08] rounded-xl px-3 py-2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-500"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInputMobile" type="text" placeholder="Search setting..." class="search-input bg-transparent outline-none w-full text-sm text-zinc-200" />
+          </div>
+        </div>
+
+        <form id="settingsForm" class="surface rounded-[22px] overflow-hidden">
+          <!-- Automation Threshold -->
+          <div class="p-5 sm:p-6 border-b border-white/[0.06]">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight text-white">Automation Threshold</h2>
+                <p class="text-sm text-zinc-500 mt-1">Atur ambang suhu untuk aksi kipas otomatis.</p>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border text-zinc-300 bg-white/[0.04] border-white/[0.08]">Fan Control</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="thresholdInput" class="block text-xs text-zinc-500 mb-2">Ambang Batas Suhu (&deg;C)</label>
+                <div class="flex items-center gap-3">
+                  <input id="thresholdInput" type="number" step="0.1" min="0" max="100" value="28.0" class="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-zinc-200 outline-none focus:border-white/20 num" />
+                  <span class="text-sm text-zinc-500 shrink-0">&deg;C</span>
+                </div>
+                <p class="text-xs text-zinc-600 mt-2">Default: 28.0 &deg;C. Di atas ambang = NYALAKAN_KIPAS.</p>
+              </div>
+              <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.06]">
+                <div>
+                  <p class="text-sm text-zinc-200">Auto Fan Control</p>
+                  <p class="text-xs text-zinc-500 mt-1">Aktifkan eksekusi otomatis berdasarkan ambang.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="autoFanToggle" type="checkbox" class="sr-only peer" checked />
+                  <div class="w-11 h-6 bg-zinc-700/60 rounded-full peer peer-checked:bg-emerald-500/40 border border-white/[0.08] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 peer-checked:after:bg-emerald-300"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- API & Telemetry Endpoint -->
+          <div class="p-5 sm:p-6 border-b border-white/[0.06]">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight text-white">API &amp; Telemetry Endpoint</h2>
+                <p class="text-sm text-zinc-500 mt-1">Konfigurasi endpoint backend dan interval polling dashboard.</p>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border text-zinc-300 bg-white/[0.04] border-white/[0.08]">Local API</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="endpointInput" class="block text-xs text-zinc-500 mb-2">Telemetry Endpoint</label>
+                <input id="endpointInput" type="url" value="http://127.0.0.1:8000/telemetry" class="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-zinc-200 outline-none focus:border-white/20 num" />
+                <p class="text-xs text-zinc-600 mt-2">Dipakai dashboard untuk fetch data telemetry.</p>
+              </div>
+              <div>
+                <label for="intervalSelect" class="block text-xs text-zinc-500 mb-2">Auto-refresh Interval</label>
+                <select id="intervalSelect" class="w-full bg-[#141418] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-zinc-200 outline-none focus:border-white/20">
+                  <option value="3">3s (Default)</option>
+                  <option value="5">5s</option>
+                  <option value="10">10s</option>
+                </select>
+                <p class="text-xs text-zinc-600 mt-2">Interval polling data dashboard.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications & Export -->
+          <div class="p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight text-white">Notifications &amp; Export</h2>
+                <p class="text-sm text-zinc-500 mt-1">Preferensi notifikasi dan penyimpanan konfigurasi.</p>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border text-zinc-300 bg-white/[0.04] border-white/[0.08]">Preferences</span>
+            </div>
+            <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] mb-6">
+              <div>
+                <p class="text-sm text-zinc-200">Notifikasi Ambang Suhu</p>
+                <p class="text-xs text-zinc-500 mt-1">Tampilkan peringatan saat suhu melewati ambang.</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="notifyToggle" type="checkbox" class="sr-only peer" checked />
+                <div class="w-11 h-6 bg-zinc-700/60 rounded-full peer peer-checked:bg-emerald-500/40 border border-white/[0.08] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 peer-checked:after:bg-emerald-300"></div>
+              </label>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+              <p class="text-xs text-zinc-500">Perubahan disimpan lokal di browser (localStorage).</p>
+              <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black text-sm font-medium hover:bg-zinc-200 transition">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl bg-[#18181b] border border-white/[0.08] text-sm text-zinc-200 shadow-lg opacity-0 translate-y-2 pointer-events-none transition-all duration-200">Saved</div>
+
+  <script src="assets/js/settings.js"></script>
+</body>
+</html>
