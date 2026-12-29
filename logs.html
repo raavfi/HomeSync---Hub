@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeSync Dashboard Hub - Logs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="overflow-x-hidden">
+  <div class="ambient-a"></div>
+  <div class="ambient-b"></div>
+  <div id="overlay" class="fixed inset-0 bg-black/45 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <div class="relative z-10 min-h-screen lg:flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar-wrap fixed lg:static inset-y-0 left-0 z-40 w-[280px] bg-[#0c0c0f]/85 backdrop-blur-xl border-r border-white/[0.06] px-5 py-6 flex flex-col">
+      <div class="flex items-start justify-between gap-3 mb-8">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-200">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          </div>
+          <div>
+            <p class="text-[15px] font-semibold tracking-tight">HomeSync</p>
+            <p class="text-xs text-zinc-500 mt-0.5">Dashboard Hub</p>
+          </div>
+        </div>
+        <button class="lg:hidden p-2 text-zinc-500 hover:text-white" onclick="toggleSidebar(false)" aria-label="Tutup menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="px-3 pb-5 mb-2 border-b border-white/[0.06]">
+        <p class="text-sm text-zinc-200">Welcome Back</p>
+        <p class="text-xs text-zinc-500 mt-1">Last sync: <span id="lastSync" class="num text-zinc-400">--:--:--</span></p>
+      </div>
+
+      <nav class="flex-1">
+        <p class="nav-label">Overview</p>
+        <a href="index.html" class="nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dashboard</span>
+          <span class="nav-indicator"></span>
+        </a>
+
+        <p class="nav-label">Devices</p>
+        <a href="devices.html" class="nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>
+          <span>Device Management</span>
+          <span class="nav-indicator"></span>
+        </a>
+
+        <p class="nav-label">Activity</p>
+        <a href="logs.html" class="nav-item active">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+          <span>Telemetry Logs</span>
+          <span class="nav-indicator"></span>
+        </a>
+
+        <p class="nav-label">Others</p>
+        <a href="settings.html" class="nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.1-.23l-.13-.13a2 2 0 0 0-2.83 0l-.31.31a2 2 0 0 0 0 2.83l.13.13a2 2 0 0 1 .23 2.1l-.09.15a2 2 0 0 1-1.74 1H2a2 2 0 0 0-2 2v.44a2 2 0 0 0 2 2h.18a2 2 0 0 1 1.74 1l.09.15a2 2 0 0 1-.23 2.1l-.13.13a2 2 0 0 0 0 2.83l.31.31a2 2 0 0 0 2.83 0l.13-.13a2 2 0 0 1 2.1-.23l.15.09a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.1.23l.13.13a2 2 0 0 0 2.83 0l.31-.31a2 2 0 0 0 0-2.83l-.13-.13a2 2 0 0 1-.23-2.1l.09-.15a2 2 0 0 1 1.74-1H22a2 2 0 0 0 2-2v-.44a2 2 0 0 0-2-2h-.18a2 2 0 0 1-1.74-1l-.09-.15a2 2 0 0 1 .23-2.1l.13-.13a2 2 0 0 0 0-2.83l-.31-.31a2 2 0 0 0-2.83 0l-.13.13a2 2 0 0 1-2.1.23l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Settings</span>
+          <span class="nav-indicator"></span>
+        </a>
+      </nav>
+
+      <div class="mt-6 pt-5 border-t border-white/[0.06]">
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-xs text-zinc-300">HS</div>
+          <div class="min-w-0">
+            <p class="text-sm text-zinc-200 truncate">Local Workspace</p>
+            <p class="text-xs text-zinc-500 truncate">homesync-hub</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 min-w-0">
+      <div class="px-4 sm:px-6 lg:px-8 py-5 lg:py-6 max-w-[1680px] mx-auto">
+        <!-- Top bar -->
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3 min-w-0">
+            <button class="lg:hidden p-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-zinc-300" onclick="toggleSidebar(true)" aria-label="Buka menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-sm text-zinc-500">
+                <span>Activity</span>
+                <span class="text-zinc-600">/</span>
+                <span class="text-zinc-300">Telemetry Logs</span>
+              </div>
+              <h1 class="mt-2 text-[28px] sm:text-[34px] font-semibold tracking-tight leading-tight">
+                <span class="text-white">Telemetry</span>
+                <span class="text-zinc-400"> Logs</span>
+              </h1>
+            </div>
+          </div>
+          <div class="hidden md:flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-[#111114]/80 border border-white/[0.08] rounded-xl px-3 py-2.5 min-w-[280px]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-500"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="searchInput" type="text" placeholder="Search device or ID..." class="search-input bg-transparent outline-none w-full text-sm text-zinc-200" />
+            </div>
+            <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#111114]/80 border border-white/[0.08]">
+              <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+              <span id="statusText" class="text-sm num text-zinc-300">OFFLINE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:hidden mb-5 space-y-3">
+          <div class="flex items-center gap-2 bg-[#111114]/80 border border-white/[0.08] rounded-xl px-3 py-2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-500"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInputMobile" type="text" placeholder="Search device or ID..." class="search-input bg-transparent outline-none w-full text-sm text-zinc-200" />
+          </div>
+          <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#111114]/80 border border-white/[0.08] w-fit">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400" id="statusDotMobile"></span>
+            <span class="text-sm text-zinc-500">API status di header desktop</span>
+          </div>
+        </div>
+
+        <section class="surface rounded-[22px] p-5 sm:p-6">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
+            <div>
+              <h2 class="text-base font-semibold tracking-tight text-white">Riwayat Telemetry</h2>
+              <p class="text-sm text-zinc-500 mt-1">Data live dari endpoint telemetry.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <select id="deviceFilter" class="bg-[#141418] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-zinc-200 outline-none focus:border-white/20 min-w-[170px]">
+                <option value="all">Semua Perangkat</option>
+                <option value="esp32_kamar">esp32_kamar</option>
+                <option value="esp32_ruang_tamu">esp32_ruang_tamu</option>
+              </select>
+              <select id="actionFilter" class="bg-[#141418] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-zinc-200 outline-none focus:border-white/20 min-w-[190px]">
+                <option value="all">Semua Aksi</option>
+                <option value="NYALAKAN_KIPAS">NYALAKAN_KIPAS</option>
+                <option value="MATIKAN_KIPAS">MATIKAN_KIPAS</option>
+              </select>
+              <button id="exportBtn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-zinc-200 hover:bg-white/[0.07] transition">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <p class="text-xs text-zinc-500">Suhu ditampilkan dalam &deg;C (tabular-nums).</p>
+            <p class="text-xs text-zinc-500 num"><span id="rowCount">0</span> rows</p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[760px] text-sm">
+              <thead>
+                <tr class="text-left text-[11px] uppercase tracking-[0.14em] text-zinc-500 border-b border-white/[0.06]">
+                  <th class="pb-3 pr-4 font-medium">ID</th>
+                  <th class="pb-3 pr-4 font-medium">Device</th>
+                  <th class="pb-3 pr-4 font-medium">Temperature</th>
+                  <th class="pb-3 pr-4 font-medium">Action</th>
+                  <th class="pb-3 font-medium">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <tr><td colspan="5" class="py-8 text-center text-zinc-500">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/logs.js"></script>
+</body>
+</html>
